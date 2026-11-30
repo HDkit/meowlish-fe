@@ -44,6 +44,7 @@ import { useAppSelector, useAppDispatch } from './store/main/hook';
 import { useRouter } from 'next/navigation';
 import { ExamPracticeService, AchievementsService, AuthService, FilesService, GoalsService, logoutSession, startGoogleLink } from '@/lib/api-client';
 import { getOwnIdentity, invalidateOwnIdentity } from '@/lib/own-identity';
+import { pollUntil } from '@/lib/poll';
 import { buildBadgeViews, type BadgeProgress } from '@/lib/badges';
 import { BadgeCollection } from './badges/BadgeCollection';
 import { attemptHref, isAttemptFinished } from '@/lib/attempt-href';
@@ -321,7 +322,11 @@ export function UserPage() {
 
 			invalidateOwnIdentity();
 			await AuthService.authGatewayControllerUpdateIdentityV1({ avatarId: fileId });
-			const identity = await getOwnIdentity({ fresh: true });
+			// the new file has no URL until the backend has checked its content (usually well under a second)
+			const identity = await pollUntil(
+				() => getOwnIdentity({ fresh: true }),
+				(i: any) => !!i?.avatarUrl,
+			);
 			if (identity?.avatarUrl) {
 				dispatch(setUser({ ...currUser, avatarUrl: identity.avatarUrl, avatarVariants: identity.avatarVariants }));
 			}
