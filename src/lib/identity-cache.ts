@@ -1,8 +1,12 @@
+import type { ImageVariant } from './responsive-image';
+
 export interface Identity {
   id: string;
   username?: string;
   fullName?: string;
   avatarUrl?: string;
+  /** Resized copies of the avatar, narrowest first (absent on older backends). */
+  avatarVariants?: ImageVariant[];
 }
 
 /** Ids still to fetch: non-empty, deduplicated, not cached and not already requested. */

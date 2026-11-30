@@ -22,6 +22,8 @@ export interface User extends MockDbType {
 	roleId: string; // Role.id
 	status: 'active' | 'suspended' | 'banned';
 	avatarUrl?: string;
+	/** Resized copies of the avatar, narrowest first. */
+	avatarVariants?: { width: number; url: string }[];
 	/** Shared public demo account: credentials and username are read-only. */
 	isDemo?: boolean;
 	createdAt: number;
@@ -266,6 +268,8 @@ export interface FlashCard extends MockDbType {
 	image?: string;
 	/** The uploaded image (file-service id). */
 	imageFileId?: string;
+	/** Resized copies of the uploaded image, narrowest first. */
+	imageVariants?: { width: number; url: string }[];
 	partOfSpeech?: string;
 	pronunciation?: string;
 	examples: string[];

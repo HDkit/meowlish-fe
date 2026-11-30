@@ -4,6 +4,7 @@ import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { toSrcSet } from '@/lib/responsive-image';
 import { Progress } from './ui/progress';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -172,6 +173,7 @@ export function UserPage() {
 								fullName: identity.fullName ?? identity.username ?? currUser.fullName,
 								username: identity.username ?? currUser.username,
 								avatarUrl: identity.avatarUrl || currUser.avatarUrl,
+								avatarVariants: identity.avatarUrl ? identity.avatarVariants : currUser.avatarVariants,
 								createdAt: identity.createdAt ? new Date(identity.createdAt).getTime() : currUser.createdAt,
 								roleId: identity.roleId ?? currUser.roleId,
 								isDemo: identity.isDemo === true,
@@ -321,7 +323,7 @@ export function UserPage() {
 			await AuthService.authGatewayControllerUpdateIdentityV1({ avatarId: fileId });
 			const identity = await getOwnIdentity({ fresh: true });
 			if (identity?.avatarUrl) {
-				dispatch(setUser({ ...currUser, avatarUrl: identity.avatarUrl }));
+				dispatch(setUser({ ...currUser, avatarUrl: identity.avatarUrl, avatarVariants: identity.avatarVariants }));
 			}
 			toast({ title: 'Cập nhật ảnh đại diện thành công' });
 		} catch (err: any) {
@@ -432,6 +434,8 @@ export function UserPage() {
 									:	undefined) ||
 									`https://api.dicebear.com/7.x/initials/svg?seed=${currUser?.fullName || 'User'}`
 								}
+								srcSet={currUser?.avatarUrl ? toSrcSet(currUser.avatarVariants) : undefined}
+								sizes={currUser?.avatarUrl && currUser.avatarVariants?.length ? '128px' : undefined}
 							/>
 							{/* delayMs: show the initials only if the image is slow or fails, not for a flash before it loads */}
 							<AvatarFallback delayMs={600} className='bg-primary text-white text-4xl font-bold'>

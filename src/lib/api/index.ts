@@ -51,9 +51,11 @@ export type { get_user_calendar_req_dto_TimeRangeDto } from './models/get_user_c
 export { get_users_attempt_history_req_dto_SortOptionsDto } from './models/get_users_attempt_history_req_dto_SortOptionsDto';
 export type { GoalResDto } from './models/GoalResDto';
 export type { HydratedIdentitiesDto } from './models/HydratedIdentitiesDto';
+export type { FileAssetDto } from './models/FileAssetDto';
 export type { HydratedIdentityDto } from './models/HydratedIdentityDto';
 export type { IdentitiesDto } from './models/IdentitiesDto';
 export type { IdentityDto } from './models/IdentityDto';
+export type { ImageVariantDto } from './models/ImageVariantDto';
 export type { IdentityIdsDto } from './models/IdentityIdsDto';
 export type { LimitedIdentitiesDto } from './models/LimitedIdentitiesDto';
 export type { LimitedIdentityDto } from './models/LimitedIdentityDto';

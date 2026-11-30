@@ -181,6 +181,7 @@ export type OwnIdentity = {
     username: string;
     fullName?: string;
     avatarUrl?: string;
+    avatarVariants?: { width: number; url: string }[];
     bio?: string;
     phoneNumber?: string;
     roles: string[];
@@ -254,6 +255,7 @@ export const userFromIdentity = (identity: OwnIdentity, fallback: { email?: stri
     fullName: identity.fullName || fallback.fullName || identity.username || 'User',
     username: identity.username,
     avatarUrl: identity.avatarUrl,
+    avatarVariants: identity.avatarVariants,
     roleId: roleIdFromRoles(identity.roles),
     isDemo: identity.isDemo === true,
     password: '***',

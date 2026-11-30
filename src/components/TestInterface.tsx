@@ -11,6 +11,7 @@ import { AnswerSync, registerAttemptSync, type AnswerKind, type SyncStatus } fro
 import { TextHighlighter } from './TextHighlighter';
 import { translateToVietnamese } from '@/lib/translate';
 import { DictionaryLauncherButton, DictionaryProvider } from './dictionary/DictionaryProvider';
+import { type FileAsset, toSrcSet, variantsFor } from '@/lib/responsive-image';
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -28,6 +29,8 @@ type QuestionData = {
   content: string;
   order: number;
   fileUrls: string[];
+  /** fileUrls with the images' resized copies (same order); absent on older backends */
+  files?: FileAsset[];
   choices: ChoiceData[];
   // UI-only fields populated during flatten
   sectionId: string;
@@ -51,6 +54,8 @@ type SectionData = {
   type: string;   // contentType — 'SECTION' | 'QUESTION' | 'instructions' | 'audio-script' | 'group'
   order: number;
   fileUrls: string[];
+  /** fileUrls with the images' resized copies (same order); absent on older backends */
+  files?: FileAsset[];
   questions: QuestionData[];
   sections: SectionData[];
   // UI-only fields populated during flatten
@@ -129,6 +134,9 @@ function getPassageSections(q: FlatQuestion): SectionData[] {
     (s) => s.type !== 'audio-script' && s.directive?.trim(),
   );
 }
+
+/** Images in the split layouts take 45% of the question panel's width. */
+const SPLIT_IMAGE_SIZES = '(max-width: 768px) 100vw, 45vw';
 
 function formatMediaUrl(url: string): string {
   if (!url) return '';
@@ -903,6 +911,8 @@ export function TestInterface() {
                             <img
                               key={url}
                               src={formatMediaUrl(url)}
+                              srcSet={toSrcSet(variantsFor(url, group.section.files))}
+                              sizes={SPLIT_IMAGE_SIZES}
                               alt=""
                               className="w-full object-contain"
                             />
@@ -996,7 +1006,14 @@ export function TestInterface() {
                                 <div className="w-[45%] shrink-0 overflow-hidden rounded-l-xl border-r border-slate-100 bg-slate-50">
                                   <div className="flex flex-col">
                                     {qImageUrls.map((url) => (
-                                      <img key={url} src={formatMediaUrl(url)} alt="" className="w-full object-cover" />
+                                      <img
+                                        key={url}
+                                        src={formatMediaUrl(url)}
+                                        srcSet={toSrcSet(variantsFor(url, q.files))}
+                                        sizes={SPLIT_IMAGE_SIZES}
+                                        alt=""
+                                        className="w-full object-cover"
+                                      />
                                     ))}
                                   </div>
                                 </div>

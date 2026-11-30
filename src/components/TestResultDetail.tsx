@@ -14,6 +14,7 @@ import { Button } from './ui/button';
 import { Skeleton } from './ui/skeleton';
 import { LoadingRegion } from './skeletons';
 import { QuestionCard } from './QuestionCard';
+import { toSrcSet, variantsFor } from '@/lib/responsive-image';
 
 type QuestionStatus = 'correct' | 'incorrect' | 'skipped' | 'manual';
 
@@ -262,7 +263,10 @@ export function TestResultDetail() {
 						const res = reviewData.responses?.find((r) => r.questionId === q.id);
 						const userAnswers = res?.answers || [];
 						const status = questionStatusById.get(q.id) || 'skipped';
-						const images = (q.fileUrls || []).map(normalizeAssetUrl).filter(isImageUrl);
+						// keep the raw URL too: `files` (the images' resized copies) is keyed by it
+						const images = (q.fileUrls || [])
+							.map((raw) => ({ raw: raw, src: normalizeAssetUrl(raw) }))
+							.filter((img) => isImageUrl(img.src));
 						const audios = (q.fileUrls || []).map(normalizeAssetUrl).filter(isAudioUrl);
 
 						return (
@@ -286,10 +290,16 @@ export function TestResultDetail() {
 
 								{images.length > 0 && (
 									<div className="mb-4 grid grid-cols-1 gap-4">
-										{images.slice(0, 3).map((u, i) => (
+										{images.slice(0, 3).map((img, i) => (
 											<div key={i} className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
 												{/* eslint-disable-next-line @next/next/no-img-element */}
-												<img src={u} alt={`q-${q.id}-img-${i}`} className="w-full h-auto object-contain" />
+												<img
+													src={img.src}
+													srcSet={toSrcSet(variantsFor(img.raw, q.files))}
+													sizes="(max-width: 1024px) 100vw, 768px"
+													alt={`q-${q.id}-img-${i}`}
+													className="w-full h-auto object-contain"
+												/>
 											</div>
 										))}
 									</div>

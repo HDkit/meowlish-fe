@@ -62,6 +62,7 @@ import {
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useIdentityNames } from './admin/useIdentityNames';
+import { toSrcSet } from '@/lib/responsive-image';
 
 function mapFlashCard(fc: any, listId: string): FlashCard {
 	return {
@@ -70,6 +71,7 @@ function mapFlashCard(fc: any, listId: string): FlashCard {
 		definition: fc.definition,
 		image: fc.image,
 		imageFileId: fc.imageFileId,
+		imageVariants: fc.imageVariants,
 		partOfSpeech: fc.partOfSpeech,
 		pronunciation: fc.pronunciation,
 		examples: fc.examples ?? [],
@@ -236,7 +238,16 @@ function FlashcardCard({
 								)}
 								{isShowableImageUrl(flashcard.image) && (
 									// eslint-disable-next-line @next/next/no-img-element
-									<img src={flashcard.image} alt="" className="mx-auto mt-3 max-h-24 rounded-lg object-contain" />
+									<img
+										src={flashcard.image}
+										srcSet={toSrcSet(flashcard.imageVariants)}
+										// at most 96 px tall: a small copy is plenty
+										sizes={flashcard.imageVariants?.length ? '320px' : undefined}
+										loading="lazy"
+										decoding="async"
+										alt=""
+										className="mx-auto mt-3 max-h-24 rounded-lg object-contain"
+									/>
 								)}
 							</div>
 						)}

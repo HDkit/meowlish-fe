@@ -20,6 +20,7 @@ import {
 import { ExamPracticeService } from '@/lib/api/services/ExamPracticeService';
 import type { AttemptReviewDto } from '@/lib/api/models/AttemptReviewDto';
 import type { QuestionDetailDto } from '@/lib/api/models/QuestionDetailDto';
+import { toSrcSet, variantsFor } from '@/lib/responsive-image';
 import type { QuestionReviewDto } from '@/lib/api/models/QuestionReviewDto';
 import type { SectionReviewDto } from '@/lib/api/models/SectionReviewDto';
 import { ExamHtml } from './ExamHtml';
@@ -152,6 +153,9 @@ function formatMediaUrl(url: string): string {
 	}
 	return `https://${t}`;
 }
+
+/** Question detail images are at most `max-w-md` (448 px) wide. */
+const DETAIL_IMAGE_SIZES = '(max-width: 480px) 100vw, 448px';
 
 function isImageUrl(url: string): boolean {
 	return !!url.trim().match(/\.(jpe?g|png|gif|webp|svg)(\?.*)?$/i);
@@ -1440,6 +1444,8 @@ function DetailedAnalysis({
 																					{/* eslint-disable-next-line @next/next/no-img-element */}
 																					<img
 																						src={formatted}
+																						srcSet={toSrcSet(variantsFor(url, ctx.files))}
+																						sizes={DETAIL_IMAGE_SIZES}
 																						alt=''
 																						className='h-auto w-full max-w-md object-contain'
 																					/>
@@ -1516,6 +1522,8 @@ function DetailedAnalysis({
 																			{/* eslint-disable-next-line @next/next/no-img-element */}
 																			<img
 																				src={formatMediaUrl(url)}
+																				srcSet={toSrcSet(variantsFor(url, detail.files))}
+																				sizes={DETAIL_IMAGE_SIZES}
 																				alt=''
 																				className='h-auto w-full max-w-md object-contain'
 																			/>
